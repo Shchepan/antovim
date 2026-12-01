@@ -9,7 +9,7 @@ TextBuffer::TextBuffer()
 TextBuffer::TextBuffer(const std::string& file)
     : filename(file), cursorRow(0), cursorCol(0) {
     if (!loadFromFile()) {
-        // jesli plik nie istnieje, zaczynamy od pustej linii
+        // nowy plik - jedna pusta linia na start
         lines.clear();
         lines.push_back("");
     }
@@ -22,8 +22,8 @@ void TextBuffer::clampCursor() {
     if (cursorRow < 0) {
         cursorRow = 0;
     }
-    if (cursorRow >= static_cast<int>(lines.size())) {
-        cursorRow = static_cast<int>(lines.size()) - 1;
+    if (cursorRow >= getLineCount()) {
+        cursorRow = getLineCount() - 1;
     }
 
     int lineLen = static_cast<int>(lines[cursorRow].length());
@@ -37,12 +37,6 @@ void TextBuffer::clampCursor() {
 
 std::string TextBuffer::getFilename() const {
     return filename;
-}
-
-void TextBuffer::setFilename(const std::string& newFilename) {
-    if (!newFilename.empty()) {
-        filename = newFilename;
-    }
 }
 
 int TextBuffer::getCursorRow() const {
@@ -64,17 +58,10 @@ int TextBuffer::getLineCount() const {
 }
 
 std::string TextBuffer::getLine(int index) const {
-    if (index < 0 || index >= static_cast<int>(lines.size())) {
+    if (index < 0 || index >= getLineCount()) {
         return "";
     }
     return lines[index];
-}
-
-void TextBuffer::setLine(int index, const std::string& text) {
-    if (index >= 0 && index < static_cast<int>(lines.size())) {
-        lines[index] = text;
-        clampCursor();
-    }
 }
 
 void TextBuffer::moveLeft() {
@@ -98,7 +85,7 @@ void TextBuffer::moveUp() {
 }
 
 void TextBuffer::moveDown() {
-    if (cursorRow < static_cast<int>(lines.size()) - 1) {
+    if (cursorRow < getLineCount() - 1) {
         cursorRow++;
         clampCursor();
     }
@@ -125,25 +112,11 @@ void TextBuffer::backspace() {
     if (cursorCol > 0) {
         lines[cursorRow].erase(cursorCol - 1, 1);
         cursorCol--;
-    } else if (cursorRow > 0) {
-        // na poczatku linii laczymy ja z poprzednia
-        int prevLen = static_cast<int>(lines[cursorRow - 1].length());
-        lines[cursorRow - 1] += lines[cursorRow];
-        lines.erase(lines.begin() + cursorRow);
-        cursorRow--;
-        cursorCol = prevLen;
-    }
-}
-
-void TextBuffer::deleteChar() {
-    int lineLen = static_cast<int>(lines[cursorRow].length());
-    if (cursorCol < lineLen) {
-        lines[cursorRow].erase(cursorCol, 1);
     }
 }
 
 void TextBuffer::deleteLine() {
-    if (lines.size() > 1) {
+    if (getLineCount() > 1) {
         lines.erase(lines.begin() + cursorRow);
     } else {
         lines[0].clear();
@@ -156,8 +129,8 @@ bool TextBuffer::findText(const std::string& query, int& foundRow, int& foundCol
         return false;
     }
 
-    // szuka pierwszego wystapienia od poczatku pliku
-    for (int i = 0; i < static_cast<int>(lines.size()); ++i) {
+    // szuka pierwszego pasujacego tekstu od gory
+    for (int i = 0; i < getLineCount(); ++i) {
         size_t pos = lines[i].find(query);
         if (pos != std::string::npos) {
             foundRow = i;
@@ -177,9 +150,6 @@ bool TextBuffer::loadFromFile() {
     lines.clear();
     std::string line;
     while (std::getline(file, line)) {
-        if (!line.empty() && line.back() == '\r') {
-            line.pop_back();
-        }
         lines.push_back(line);
     }
 
@@ -198,9 +168,9 @@ bool TextBuffer::saveToFile() const {
         return false;
     }
 
-    for (size_t i = 0; i < lines.size(); ++i) {
+    for (int i = 0; i < getLineCount(); ++i) {
         file << lines[i];
-        if (i + 1 < lines.size()) {
+        if (i + 1 < getLineCount()) {
             file << "\n";
         }
     }

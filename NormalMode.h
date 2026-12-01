@@ -4,9 +4,6 @@
 #include "EditorMode.h"
 
 class NormalMode : public EditorMode {
-private:
-    bool waitingForSecondD;
-
 public:
     NormalMode();
 

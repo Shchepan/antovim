@@ -8,14 +8,14 @@ class CommandMode : public EditorMode {
 private:
     char prefix;
     std::string input;
-    std::string lastMessage;
+
+    ModeAction executeCommand(const std::string& cmd, const TextBuffer& buffer) const;
+    void executeSearch(const std::string& query, TextBuffer& buffer) const;
 
 public:
     CommandMode();
 
     void start(char commandPrefix);
-    std::string getLastMessage() const;
-    void clearLastMessage();
 
     ModeAction handleKey(int key, TextBuffer& buffer) override;
     std::string getStatusBarText() const override;

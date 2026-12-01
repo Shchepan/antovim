@@ -3,31 +3,15 @@
 InsertMode::InsertMode() : EditorMode("INSERT") {}
 
 ModeAction InsertMode::handleKey(int key, TextBuffer& buffer) {
-    if (key == KEY_ESC) {
-        return ModeAction::SWITCH_TO_NORMAL;
+    if (key == 27) { // Esc
+        return ModeAction::NORMAL;
     }
-    if (key == KEY_ENTER_KEY || key == '\r') {
+    if (key == '\n' || key == '\r') { // Enter
         buffer.insertNewLine();
         return ModeAction::NONE;
     }
-    if (key == KEY_BACKSPACE_KEY || key == 8) {
+    if (key == 127 || key == 8) { // Backspace
         buffer.backspace();
-        return ModeAction::NONE;
-    }
-    if (key == KEY_ARROW_LEFT) {
-        buffer.moveLeft();
-        return ModeAction::NONE;
-    }
-    if (key == KEY_ARROW_RIGHT) {
-        buffer.moveRight();
-        return ModeAction::NONE;
-    }
-    if (key == KEY_ARROW_UP) {
-        buffer.moveUp();
-        return ModeAction::NONE;
-    }
-    if (key == KEY_ARROW_DOWN) {
-        buffer.moveDown();
         return ModeAction::NONE;
     }
     // zwykle znaki ASCII
@@ -39,5 +23,5 @@ ModeAction InsertMode::handleKey(int key, TextBuffer& buffer) {
 }
 
 std::string InsertMode::getStatusBarText() const {
-    return "-- INSERT --";
+    return "-- " + getName() + " --";
 }
